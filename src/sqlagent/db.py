@@ -40,6 +40,9 @@ def get_engine(url: str = DATABASE_URL) -> Engine:
     if url.startswith("sqlite:///"):
         # Ouverture en lecture seule au niveau du fichier : aucune écriture possible.
         path = url.removeprefix("sqlite:///")
+        from pathlib import Path
+        if not Path(path).exists():
+            raise FileNotFoundError(f"Base introuvable : {path}. Lancez d'abord « make data » pour la générer.")
         return create_engine(f"sqlite:///file:{path}?mode=ro&uri=true")
     return create_engine(url, connect_args={"options": f"-c statement_timeout={QUERY_TIMEOUT_S * 1000} "
                                                        "-c default_transaction_read_only=on"})
