@@ -20,7 +20,11 @@ class LangChainLLM:
     def complete(self, system: str, user: str) -> str:
         from langchain_core.messages import HumanMessage, SystemMessage
 
-        return self.chat.invoke([SystemMessage(system), HumanMessage(user)]).content
+        out = self.chat.invoke([SystemMessage(system), HumanMessage(user)]).content
+        if isinstance(out, list):  # certains fournisseurs renvoient des blocs de contenu
+            out = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in out)
+        # Les modèles « à raisonnement » (Qwen3, DeepSeek-R1…) peuvent inclure leur réflexion : on la retire.
+        return re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
 
 
 class FakeLLM:
