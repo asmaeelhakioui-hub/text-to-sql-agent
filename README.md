@@ -86,7 +86,8 @@ Le rapport détaillé est écrit dans `reports/eval_<modèle>.json`. Il contient
 ## Lancer le projet
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate   # recommandé
+make install
 make data                     # génère data/souk.db (environ 6 s)
 make demo                     # interface sans LLM, pour essayer tout de suite
 make app                      # interface avec Ollama (qwen2.5-coder:7b par défaut)

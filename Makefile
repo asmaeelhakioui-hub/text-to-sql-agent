@@ -1,26 +1,29 @@
 export PYTHONPATH := src
 MODEL ?= qwen2.5-coder:7b
+PYTHON ?= python3
+
+.PHONY: install data app demo ask eval eval-oracle test
 
 install:
-	pip install -r requirements.txt
+	$(PYTHON) -m pip install -r requirements.txt
 
 data:
-	python -m sqlagent.data_gen
+	$(PYTHON) -m sqlagent.data_gen
 
 app:
-	streamlit run app/streamlit_app.py
+	$(PYTHON) -m streamlit run app/streamlit_app.py
 
 demo:
-	LLM_PROVIDER=demo streamlit run app/streamlit_app.py
+	LLM_PROVIDER=demo $(PYTHON) -m streamlit run app/streamlit_app.py
 
 ask:
-	python -m sqlagent.cli "$(Q)"
+	$(PYTHON) -m sqlagent.cli "$(Q)"
 
 eval:
-	python -m sqlagent.evaluate --model $(MODEL)
+	$(PYTHON) -m sqlagent.evaluate --model $(MODEL)
 
 eval-oracle:
-	python -m sqlagent.evaluate --oracle
+	$(PYTHON) -m sqlagent.evaluate --oracle
 
 test:
-	pytest -q
+	$(PYTHON) -m pytest -q
