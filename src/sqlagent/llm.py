@@ -86,7 +86,7 @@ def make_llm(provider: str = LLM_PROVIDER, model: str = LLM_MODEL) -> LLM:
 
         # Clé et URL lues dans OPENAI_API_KEY / OPENAI_BASE_URL (OpenAI, Groq, Together, vLLM…)
         return LangChainLLM(ChatOpenAI(model=model, temperature=0, base_url=os.getenv("OPENAI_BASE_URL")),
-                            f"openai/{model}")
+                            model if "/" in model else f"openai/{model}")
     raise ValueError(f"Fournisseur inconnu : {provider}")
 
 

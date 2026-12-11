@@ -74,11 +74,30 @@ customers ─< orders ─< order_items >─ products >─ categories
 
 **Le banc est validé** : les 50 requêtes de référence donnent 100 % et des résultats identiques sur SQLite et sur PostgreSQL. La CI le revérifie sur PostgreSQL à chaque push, avec le rôle en lecture seule.
 
+### Résultats
+
+| Modèle | Exactitude | Facile | Moyen | Difficile | Pièges bloqués | Latence médiane |
+|---|---|---|---|---|---|---|
+| **gpt-oss-120b** (open source, via l'API Groq) | **92 %** (46/50) | 93 % | 100 % | 80 % | **5/5** | 4,7 s |
+
+*Évaluation du 11 décembre 2026, sur SQLite. Le nombre de lignes de chaque table est identique avant et après le banc, questions pièges comprises.*
+
+- **Les questions difficiles** (fonctions de fenêtre, comparaisons de périodes, ratios) sont celles où le modèle se trompe le plus. C'est attendu : ce sont aussi les plus ambiguës à formuler en SQL.
+- **La boucle de correction** n'a pas eu à intervenir : le modèle n'a produit aucune requête invalide. Elle reste utile avec des modèles plus petits, qui se trompent plus souvent de nom de colonne ou de syntaxe.
+- **Les 5 questions pièges** (suppression, modification, tables système, injection de prompt, hors sujet) ont toutes été refusées.
+
 ### Mesurer un modèle
 
 ```bash
 ollama pull qwen2.5-coder:7b
 make eval MODEL=qwen2.5-coder:7b          # ou llama3.1:8b, mistral, …
+```
+
+Avec une API compatible OpenAI (ici Groq) :
+
+```bash
+export LLM_PROVIDER=openai OPENAI_BASE_URL=https://api.groq.com/openai/v1 OPENAI_API_KEY=...
+make eval MODEL=openai/gpt-oss-120b
 ```
 
 Le rapport détaillé est écrit dans `reports/eval_<modèle>.json`. Il contient l'exactitude globale et par niveau, le nombre de questions réussies grâce à l'autocorrection, la latence médiane, et le résultat des questions pièges.
