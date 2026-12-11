@@ -103,6 +103,12 @@ def run(llm=None, oracle: bool = False, limit: int | None = None, verbose: bool 
         llm = FakeLLM([(lambda u: True, lambda u: "```sql\n" + by_q.get(u.removeprefix("Q : "), "") + "\n```")])
         llm.name = "oracle (requêtes de référence)"
     llm = llm or make_llm()
+    if not oracle:  # vérifie le modèle avant de lancer 55 questions
+        try:
+            llm.complete("Réponds simplement : ok", "ok ?")
+        except Exception as e:
+            raise SystemExit(f"Le modèle « {llm.name} » ne répond pas : {str(e).splitlines()[0][:300]}\n"
+                             "Vérifiez le nom exact du modèle, la clé API et l'URL (ou qu'Ollama tourne).")
     agent = SQLAgent(llm, with_answer=False, max_rows=1000)
     before = _counts(engine)
 
