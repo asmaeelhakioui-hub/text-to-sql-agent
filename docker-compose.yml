@@ -1,0 +1,40 @@
+# docker compose up -d   puis   docker compose exec ollama ollama pull qwen2.5-coder:7b
+# Interface : http://localhost:8501
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: souk, POSTGRES_PASSWORD: souk, POSTGRES_DB: souk}
+    volumes:
+      - ./docker/init_roles.sql:/docker-entrypoint-initdb.d/01_roles.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U souk -d souk"]
+      interval: 3s
+      retries: 20
+
+  seed:  # remplit la base une fois (propriétaire « souk »), puis s'arrête
+    build: .
+    command: ["python", "-m", "sqlagent.data_gen"]
+    environment: {DATABASE_URL: "postgresql+psycopg2://souk:souk@db:5432/souk"}
+    depends_on: {db: {condition: service_healthy}}
+
+  ollama:
+    image: ollama/ollama
+    volumes: [ollama:/root/.ollama]
+    ports: ["11434:11434"]
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: "postgresql+psycopg2://agent_ro:agent_ro@db:5432/souk"   # lecture seule
+      OLLAMA_URL: "http://ollama:11434"
+      LLM_MODEL: "qwen2.5-coder:7b"
+    ports: ["8501:8501"]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      ollama: {condition: service_started}
+
+volumes:
+  pgdata:
+  ollama:
